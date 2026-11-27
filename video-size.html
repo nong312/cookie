@@ -1531,6 +1531,73 @@
         });
         window.addEventListener('mouseup', () => isResizing = false);
         window.addEventListener('touchend', () => isResizing = false);
+
+        (() => {
+  const resizerV = document.getElementById('resizerv');
+  const container = document.getElementById('video-container');
+  const leftBox = document.getElementById('local-video-box');
+  const rightBox = document.getElementById('remote-video-box');
+
+  if (!resizerV || !container || !leftBox) return;
+
+  let isDraggingV = false;
+
+  function startDragV(e) {
+    isDraggingV = true;
+    document.body.style.cursor = 'col-resize';
+    // 防止拖动时误选页面文字
+    document.body.style.userSelect = 'none';
+    if (e.type === 'touchstart' && e.cancelable) {
+      e.preventDefault();
+    }
+  }
+
+  function updateWidthV(clientX) {
+    if (!isDraggingV) return;
+
+    const rect = container.getBoundingClientRect();
+    if (rect.width <= 0) return;
+
+    // 计算当前指针相对于容器左边缘的宽度百分比
+    let leftPercent = ((clientX - rect.left) / rect.width) * 100;
+
+    // 限制左右最小/最大占比，避免任一侧被完全挤没（与 5% ~ 95% 范围对齐）
+    leftPercent = Math.max(5, Math.min(95, leftPercent));
+
+    leftBox.style.flex = 'none';
+    leftBox.style.width = leftPercent.toFixed(2) + '%';
+
+    if (rightBox) {
+      rightBox.style.flex = '1 1 0%';
+      rightBox.style.minWidth = '0';
+    }
+  }
+
+  function stopDragV() {
+    if (!isDraggingV) return;
+    isDraggingV = false;
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  }
+
+  // 绑定鼠标事件
+  resizerV.addEventListener('mousedown', startDragV);
+  document.addEventListener('mousemove', (e) => {
+    if (!isDraggingV) return;
+    updateWidthV(e.clientX);
+  });
+  document.addEventListener('mouseup', stopDragV);
+
+  // 绑定触屏事件
+  resizerV.addEventListener('touchstart', startDragV, { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if (!isDraggingV || !e.touches.length) return;
+    if (e.cancelable) e.preventDefault();
+    updateWidthV(e.touches[0].clientX);
+  }, { passive: false });
+  document.addEventListener('touchend', stopDragV);
+  document.addEventListener('touchcancel', stopDragV);
+})();
     </script>
 </body>
 </html>
