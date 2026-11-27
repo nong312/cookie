@@ -1542,6 +1542,21 @@
 
   let isDraggingV = false;
 
+  function applyWidthPercent(percent) {
+    const clamped = Math.max(5, Math.min(95, percent));
+    leftBox.style.flex = 'none';
+    leftBox.style.width = clamped.toFixed(2) + '%';
+
+    if (rightBox) {
+      rightBox.style.flex = '1 1 0%';
+      rightBox.style.minWidth = '0';
+    }
+  }
+
+  function resetWidthV() {
+    applyWidthPercent(50);
+  }
+
   function startDragV(e) {
     isDraggingV = true;
     document.body.style.cursor = 'col-resize';
@@ -1559,18 +1574,8 @@
     if (rect.width <= 0) return;
 
     // 计算当前指针相对于容器左边缘的宽度百分比
-    let leftPercent = ((clientX - rect.left) / rect.width) * 100;
-
-    // 限制左右最小/最大占比，避免任一侧被完全挤没（与 5% ~ 95% 范围对齐）
-    leftPercent = Math.max(5, Math.min(95, leftPercent));
-
-    leftBox.style.flex = 'none';
-    leftBox.style.width = leftPercent.toFixed(2) + '%';
-
-    if (rightBox) {
-      rightBox.style.flex = '1 1 0%';
-      rightBox.style.minWidth = '0';
-    }
+    const leftPercent = ((clientX - rect.left) / rect.width) * 100;
+    applyWidthPercent(leftPercent);
   }
 
   function stopDragV() {
@@ -1579,6 +1584,12 @@
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
   }
+
+  // 双击分割条恢复 50% 宽度
+  resizerV.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    resetWidthV();
+  });
 
   // 绑定鼠标事件
   resizerV.addEventListener('mousedown', startDragV);
