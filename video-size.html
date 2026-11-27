@@ -163,12 +163,12 @@
     <!-- ===== TAB 1: WebRTC 视频与文本协作 ===== -->
     <div id="tab-video" class="tab-content active">
         <div id="video-container">
-            <div class="video-box">
+            <div class="video-box" id="local-video-box" style="width: 50%;">
                 <video id="local-video" autoplay playsinline muted></video>
                 <span class="video-label">我</span>
             </div>
              <div id="resizerv" title="左右拖动调整视频区域大小"></div>
-            <div class="video-box">
+            <div class="video-box" id="remote-video-box" style="flex: 1;">
                 <video id="remote-video" autoplay playsinline></video>
                 <span class="video-label">对方</span>
             </div>
